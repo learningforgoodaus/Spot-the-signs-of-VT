@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Spot the Signs - Vicarious Trauma</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --brand-lavender: #C6B4D9;
+            --brand-purple: #513873;
+            --brand-deep: #413659;
+            --brand-light: #F6F5F8;
+            --brand-rose: #9C7F9D;
+        }
+
+        body {
+            background-color: var(--brand-light);
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            color: var(--brand-deep);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            overflow: hidden; 
+            touch-action: manipulation;
+        }
+
+        .header-container {
+            max-width: 800px;
+            text-align: center;
+            margin-bottom: 1rem;
+            z-index: 10;
+        }
+
+        /* Interaction Area - Compact height */
+        #discovery-zone {
+            position: relative;
+            width: 100%;
+            max-width: 1100px;
+            height: 40vh;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 1.5rem;
+            border: 2px dashed var(--brand-lavender);
+            margin-bottom: 1rem;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 0.5rem;
+            padding: 0.5rem;
+        }
+
+        @media (min-width: 768px) {
+            #discovery-zone {
+                grid-template-columns: repeat(4, 1fr);
+                grid-template-rows: repeat(2, 1fr);
+                height: 45vh;
+            }
+        }
+
+        .slot {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .bubble {
+            background: white;
+            padding: 0.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 6px 12px rgba(65, 54, 89, 0.1);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border: 3px solid transparent;
+            width: 95%;
+            height: 90%;
+            z-index: 1;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 20px;
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 8px solid white;
+            transition: border-top-color 0.4s ease;
+        }
+
+        .pop-in {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.6); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .bubble.correct {
+            background-color: var(--brand-purple);
+            color: white;
+            border-color: var(--brand-lavender);
+            cursor: default;
+            z-index: 5;
+            box-shadow: 0 8px 15px rgba(81, 56, 115, 0.3);
+            transform: scale(1.02) !important;
+        }
+
+        .bubble.correct::after {
+            border-top-color: var(--brand-purple);
+        }
+
+        .bubble.fade-out {
+            opacity: 0;
+            transform: scale(0.7);
+            pointer-events: none;
+        }
+
+        .progress-indicator {
+            background: white;
+            padding: 0.6rem 1.5rem;
+            border-radius: 9999px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            z-index: 10;
+            border: 2px solid var(--brand-lavender);
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            transition: all 0.4s ease;
+        }
+
+        .dot.active {
+            background: var(--brand-purple);
+            box-shadow: 0 0 6px var(--brand-lavender);
+        }
+
+        #success-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(65, 54, 89, 0.9);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-reset {
+            background: var(--brand-purple);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            margin-top: 1.5rem;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            width: 100%;
+            max-width: 240px;
+        }
+
+        .btn-reset:hover { 
+            transform: scale(1.05);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <h1 class="text-2xl md:text-3xl font-bold uppercase mb-1 tracking-tight" style="color: var(--brand-purple);">Spot the Signs</h1>
+        <!-- Removed font-semibold to make instructions normal weight -->
+        <p class="text-sm md:text-base font-normal">Identify the 5 signs of Vicarious Trauma. <br><strong>Tap</strong> a sign to lock it in, or <strong>tap</strong> distractions to clear them.</p>
+    </div>
+
+    <div id="discovery-zone">
+        <div class="slot" id="slot-0"></div>
+        <div class="slot" id="slot-1"></div>
+        <div class="slot" id="slot-2"></div>
+        <div class="slot" id="slot-3"></div>
+        <div class="slot" id="slot-4"></div>
+        <div class="slot" id="slot-5"></div>
+        <div class="slot" id="slot-6"></div>
+        <div class="slot" id="slot-7"></div>
+    </div>
+
+    <div class="progress-indicator">
+        <span class="text-xs font-bold uppercase tracking-widest opacity-60">Signs Found</span>
+        <div class="flex gap-2" id="progressDots"></div>
+        <span id="progressText" class="text-lg font-bold" style="color: var(--brand-purple);">0 / 5</span>
+    </div>
+
+    <div id="success-modal">
+        <div class="modal-content shadow-2xl">
+            <h2 class="text-2xl font-bold mb-2" style="color: var(--brand-purple);">Discovery Complete</h2>
+            <p class="text-base mb-4">You've identified the indicators of Vicarious Trauma.</p>
+            <p class="text-sm opacity-70 mb-6">Being aware of these feelings helps you seek support when you need it.</p>
+            <button onclick="resetGame()" class="btn-reset">Start Again</button>
+        </div>
+    </div>
+
+    <script>
+        const vtSigns = [
+            "Replaying details",
+            "Feeling numb",
+            "Broken trust",
+            "Avoiding teams",
+            "Always jumpy"
+        ];
+
+        const distractions = [
+            "Need coffee",
+            "Too many emails",
+            "Slow laptop",
+            "Inbox full",
+            "Roster shift",
+            "Messy desk",
+            "Busy week",
+            "Printer jam"
+        ];
+
+        let foundSigns = [];
+        let activeTexts = new Set();
+        let slots = [false, false, false, false, false, false, false, false];
+        const totalNeeded = 5;
+
+        function init() {
+            foundSigns = [];
+            activeTexts = new Set();
+            slots = slots.map(() => false);
+            
+            for (let i = 0; i < 8; i++) {
+                const s = document.getElementById(`slot-${i}`);
+                if(s) s.innerHTML = '';
+            }
+            
+            const dotsContainer = document.getElementById('progressDots');
+            dotsContainer.innerHTML = '';
+            for(let i=0; i<totalNeeded; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                dotsContainer.appendChild(dot);
+            }
+            
+            updateUI();
+            spawnLoop();
+        }
+
+        function spawnLoop() {
+            if (foundSigns.length < totalNeeded) {
+                const emptySlotIndices = slots.map((occ, idx) => occ ? null : idx).filter(v => v !== null);
+                
+                if (emptySlotIndices.length > 0) {
+                    const slotIdx = emptySlotIndices[Math.floor(Math.random() * emptySlotIndices.length)];
+                    
+                    let text = "";
+                    let isVT = false;
+
+                    const showVT = Math.random() > 0.55;
+                    if (showVT) {
+                        const unFoundAndInactive = vtSigns.filter(s => !foundSigns.includes(s) && !activeTexts.has(s));
+                        if (unFoundAndInactive.length > 0) {
+                            text = unFoundAndInactive[Math.floor(Math.random() * unFoundAndInactive.length)];
+                            isVT = true;
+                        } else {
+                            text = getUniqueDistraction();
+                        }
+                    } else {
+                        text = getUniqueDistraction();
+                    }
+
+                    if (text) {
+                        createBubble(slotIdx, text, isVT);
+                    }
+                }
+
+                setTimeout(spawnLoop, Math.random() * 1000 + 1000);
+            }
+        }
+
+        function getUniqueDistraction() {
+            const availableDistractions = distractions.filter(d => !activeTexts.has(d));
+            if (availableDistractions.length === 0) return null;
+            return availableDistractions[Math.floor(Math.random() * availableDistractions.length)];
+        }
+
+        function createBubble(slotIdx, text, isVT) {
+            slots[slotIdx] = true;
+            activeTexts.add(text);
+            const slot = document.getElementById(`slot-${slotIdx}`);
+            if(!slot) return;
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble pop-in';
+            bubble.innerHTML = `<span class="text-base md:text-lg font-bold tracking-tight">${text}</span>`;
+            
+            slot.appendChild(bubble);
+
+            let actionTaken = false;
+
+            const triggerAction = () => {
+                if (actionTaken) return;
+                
+                if (isVT) {
+                    actionTaken = true;
+                    bubble.classList.remove('pop-in');
+                    bubble.classList.add('correct');
+                    foundSigns.push(text);
+                    updateUI();
+                    
+                    if (foundSigns.length === totalNeeded) {
+                        setTimeout(() => {
+                            document.getElementById('success-modal').style.display = 'flex';
+                        }, 1000);
+                    }
+                } else {
+                    actionTaken = true;
+                    removeBubble(bubble, slotIdx, text);
+                }
+            };
+
+            bubble.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                triggerAction();
+            }, {passive: false});
+
+            bubble.addEventListener('mousedown', (e) => {
+                triggerAction();
+            });
+
+            const hideTime = isVT ? 4000 : 2500;
+            setTimeout(() => {
+                if (!actionTaken) removeBubble(bubble, slotIdx, text);
+            }, hideTime);
+        }
+
+        function removeBubble(bubble, slotIdx, text) {
+            bubble.classList.add('fade-out');
+            setTimeout(() => {
+                if (bubble.parentNode) {
+                    bubble.parentNode.removeChild(bubble);
+                }
+                slots[slotIdx] = false;
+                activeTexts.delete(text);
+            }, 300);
+        }
+
+        function updateUI() {
+            document.getElementById('progressText').innerText = `${foundSigns.length} / ${totalNeeded}`;
+            const dots = document.getElementById('progressDots').children;
+            for(let i=0; i<dots.length; i++) {
+                if (i < foundSigns.length) dots[i].classList.add('active');
+                else dots[i].classList.remove('active');
+            }
+        }
+
+        function resetGame() {
+            document.getElementById('success-modal').style.display = 'none';
+            init();
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
